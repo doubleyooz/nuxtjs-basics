@@ -6,6 +6,7 @@
   </div>
 </template>
 <script setup lang="ts">
+
 export type BoxSizeType = 'small' | 'medium' | 'large';
 export type BoxStateType = 'very easy' |'easy' | 'medium' | 'hard' | 'very hard' | 'defeated' | 'none';
 
@@ -18,6 +19,16 @@ export interface BoxComponentType {
   showNonPositive?: boolean;
   onStateChange?: (newState: BoxStateType) => void
 }
+
+const props = withDefaults(defineProps<BoxComponentType>(), {
+ day: 1,
+ size: 'medium',
+ state: 'none',
+ border: false,
+ editable: false,
+ showNonPositive: false,
+
+});
 
 const emit = defineEmits<{
   (e: 'update:state', value: BoxStateType): void
@@ -34,12 +45,17 @@ const stateOrder: BoxStateType[] = [
   'none',
 ]
 
-const currentIndex = computed(() => stateOrder.indexOf(props.state ?? 'medium'))
+const stateOrderLength = computed(() => Math.max(0, stateOrder.length))
 
+const currentIndex = computed(() => {
+  const idx = stateOrder.indexOf(props.state)
+  return Math.max(0, Math.min(idx, stateOrderLength.value - 1))
+})
 
-const nextState = computed(() => {
-  const nextIdx = (currentIndex.value + 1) % stateOrder.length
-  return stateOrder[nextIdx]
+const nextState: ComputedRef<BoxStateType> = computed(() => {
+  const nextIdx = (currentIndex.value + 1) % stateOrderLength.value
+  
+  return stateOrder[nextIdx] as BoxStateType
 })
 
 function handleClick() {
@@ -57,15 +73,7 @@ function handleClick() {
   }
 }
 
-const props = withDefaults(defineProps<BoxComponentType>(), {
- day: 1,
- size: 'medium',
- state: 'none',
- border: false,
- editable: false,
- showNonPositive: false,
 
-});
 
 const sizeClasses = {
   small: 'w-full h-full min-w-14 min-h-14 text-sm',
